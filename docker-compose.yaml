@@ -1,0 +1,155 @@
+services:
+  core:
+    build:
+      context: ./core
+    environment:
+      CHAINLIT_AUTH_SECRET: ${CHAINLIT_AUTH_SECRET}
+      OAUTH_GOOGLE_CLIENT_ID: ${OAUTH_GOOGLE_CLIENT_ID}
+      OAUTH_GOOGLE_CLIENT_SECRET: ${OAUTH_GOOGLE_CLIENT_SECRET}
+
+      PG_HOST: ${PG_HOST}
+      PG_USER: ${PG_USER}
+      PG_PASS: ${PG_PASS}
+      PG_UI_DB: ${PG_UI_DB}
+      PG_STORE_DB: ${PG_STORE_DB}
+
+      LLM_GATEWAY_URL: ${LLM_GATEWAY_URL}
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_1_NAME: ${LLM_1_NAME}
+      LLM_2_NAME: ${LLM_2_NAME}
+      EMBEDDING_NAME: ${EMBEDDING_NAME}
+      EMBEDDING_SIZE: ${EMBEDDING_SIZE}
+
+    ports:
+      - "38000:8000"
+    networks:
+      - localai
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command:
+      - "--config"
+      - "/app/config.yaml"
+      - "--port"
+      - "4000"
+      - "--num_workers"
+      - "8"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      QDRANT_API_BASE: ${QDRANT_API_BASE}
+      QDRANT_VECTOR_SIZE: ${QDRANT_VECTOR_SIZE}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml
+    depends_on:
+      - postgres
+      - qdrant
+    ports:
+      - 34000:4000
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 http://localhost:4000/health/liveliness || exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - localai
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES}
+    volumes:
+      - .data/postgres:/var/lib/postgresql/data
+      - ./utils/create-multiple-database.sh:/docker-entrypoint-initdb.d/create-multiple-database.sh
+    networks:
+      - localai
+    ports:
+      - 35432:5432
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: always
+    ports:
+      - 36333:6333
+    expose:
+      - 6333
+      - 6334
+      - 6335
+    configs:
+      - source: qdrant_config
+        target: /qdrant/config/production.yaml
+    volumes:
+      - .data/qdrant:/qdrant/storage
+    networks:
+      - localai
+
+  mcp-weather:
+    build:
+      context: ./mcp/weather
+    ports:
+      - 38081:8000
+    environment:
+      WEATHER_API_KEY: ${WEATHER_API_KEY}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY}
+    networks:
+      - localai
+
+  mcp-browser:
+    build:
+      context: ./mcp/browser
+    environment:
+      CDP_URL: ${CDP_URL}
+    networks:
+      - localai
+    profiles:
+      - prod
+
+  lightpanda:
+    image: lightpanda/browser:nightly
+    networks:
+      - localai
+    ports:
+      - 39222:9222
+    profiles:
+      - prod
+
+  mcp-jam:
+    image: mcpjam/mcp-inspector:latest
+    platform: linux/amd64
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    environment:
+      VITE_CONVEX_URL: ${VITE_CONVEX_URL}
+      CONVEX_URL: ${CONVEX_URL}
+      VITE_WORKOS_CLIENT_ID: ${VITE_WORKOS_CLIENT_ID}
+      VITE_WORKOS_REDIRECT_URI: ${VITE_WORKOS_REDIRECT_URI}
+      CONVEX_HTTP_URL: ${CONVEX_HTTP_URL}
+      ENVIRONMENT: ${ENVIRONMENT}
+      VITE_DISABLE_POSTHOG_LOCAL: ${VITE_DISABLE_POSTHOG_LOCAL}
+      SERVER_PORT: ${SERVER_PORT}
+    ports:
+      - 36274:3001
+    networks:
+      - localai
+    profiles:
+      - debug
+
+configs:
+  qdrant_config:
+    content: |
+      log_level: INFO
+      service:
+        api_key: localai
+
+networks:
+  localai:

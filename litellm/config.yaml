@@ -1,0 +1,53 @@
+model_list:
+  - model_name: nomic-embed-text
+    litellm_params:
+      model: ollama/nomic-embed-text:latest
+      api_base: http://host.docker.internal:11434
+
+  - model_name: functiongemma
+    litellm_params:
+      model: ollama/functiongemma:latest
+      api_base: http://host.docker.internal:11434
+
+  - model_name: gpt-oss-20b
+    litellm_params:
+      model: fireworks_ai/accounts/fireworks/models/gpt-oss-20b
+      api_base: https://api.fireworks.ai/inference/v1
+      api_key: fw_3ZWjDDtio1LXfDpgTSUjPiLH
+
+  - model_name: qwen3-vl-30b-a3b-instruct
+    litellm_params:
+      model: fireworks_ai/accounts/fireworks/models/qwen3-vl-30b-a3b-instruct
+      api_base: https://api.fireworks.ai/inference/v1
+      api_key: fw_3ZWjDDtio1LXfDpgTSUjPiLH
+
+  - model_name: vtnet/gpt-oss-20b
+    litellm_params:
+      model: openai/openai/gpt-oss-20b
+      api_base: https://netmind.viettel.vn/codev
+      api_key: sk-mTfDAbSCr6zmxc2otcKEuw
+      input_cost_per_token: 0.0000001  # $0.10 per 1M input tokens
+      output_cost_per_token: 0.0000001  # $0.10 per 1M output tokens
+
+  - model_name: vtnet/gpt-oss-120b
+    litellm_params:
+      model: openai/openai/gpt-oss-120b
+      api_base: https://netmind.viettel.vn/codev
+      api_key: sk-mTfDAbSCr6zmxc2otcKEuw
+      input_cost_per_token: 0.0000001  # $0.10 per 1M input tokens
+      output_cost_per_token: 0.0000001  # $0.10 per 1M output tokens
+
+litellm_settings:
+  drop_params: true
+  cache: false
+  cache_params:
+    type: qdrant-semantic
+    qdrant_semantic_cache_embedding_model: nomic-embed-text
+    qdrant_collection_name: litellm_cache
+    qdrant_quantization_config: binary
+    similarity_threshold: 0.8
+
+
+general_settings:
+  store_model_in_db: true
+  store_prompts_in_spend_logs: true

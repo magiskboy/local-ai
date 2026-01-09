@@ -1,0 +1,6 @@
+workspace
+.data
+logs
+.specstory
+.DS_Store
+.env

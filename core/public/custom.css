@@ -1,0 +1,155 @@
+/* Custom CSS for Chainlit UI Enhancements */
+
+/* Smooth animations */
+* {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Enhanced message bubbles */
+.cl-message {
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+    margin: 0.75rem 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.cl-message-user {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.9) 100%);
+    color: hsl(var(--primary-foreground));
+    margin-left: auto;
+    max-width: 85%;
+}
+
+.cl-message-assistant {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    max-width: 85%;
+}
+
+/* Enhanced input area */
+.cl-input-container {
+    border-radius: 1rem;
+    border: 2px solid hsl(var(--border));
+    background: hsl(var(--background));
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.cl-input-container:focus-within {
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 3px hsl(var(--ring) / 0.2);
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Enhanced buttons */
+button {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Gradient background for welcome screen */
+.cl-welcome-screen {
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.1) 0%, hsl(var(--secondary) / 0.1) 100%);
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+/* Enhanced code blocks */
+pre, code {
+    border-radius: 0.5rem;
+    font-family: var(--font-mono);
+}
+
+/* Smooth sidebar transitions */
+.cl-sidebar {
+    transition: transform 0.3s ease;
+}
+
+/* Enhanced starter buttons */
+.cl-starter {
+    border-radius: 0.75rem;
+    border: 1px solid hsl(var(--border));
+    transition: all 0.2s ease;
+    background: hsl(var(--card));
+}
+
+.cl-starter:hover {
+    border-color: hsl(var(--ring));
+    background: hsl(var(--accent));
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Loading animation */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.cl-loading {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Enhanced avatar */
+.cl-avatar {
+    border: 2px solid hsl(var(--border));
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Smooth tool display */
+.cl-step {
+    border-radius: 0.75rem;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    padding: 1rem;
+    margin: 0.5rem 0;
+}
+
+/* Enhanced header */
+.cl-header {
+    backdrop-filter: blur(10px);
+    background: hsl(var(--background) / 0.8);
+    border-bottom: 1px solid hsl(var(--border));
+}
+
+/* Custom gradient text */
+.gradient-text {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--ring)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
